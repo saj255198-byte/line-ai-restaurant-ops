@@ -1,0 +1,150 @@
+/* 台式小吃店 - 現代東方麵食美學設計系統（參考鼎泰豐：深紅釉色 × 宣紙米白 × 燙金細節） */
+:root{
+  --brand:#8B1E24;      /* 深紅釉色 */
+  --brand-d:#6B1419;
+  --brand-l:#FDF2F2;
+  --gold:#B08A48;       /* 典雅燙金 */
+  --gold-l:#FBF6EC;
+  --bg:#FAF7F2;         /* 溫潤宣紙米白 */
+  --card:#FFFFFF;
+  --ink:#1C1917;        /* 墨黑 */
+  --muted:#78716C;      /* 暖灰 */
+  --line:#EAE2D6;       /* 細暖線 */
+  --ok:#166534;
+  --ok-l:#F0FDF4;
+  --err:#B91C1C;
+  --err-l:#FEF2F2;
+  --ctl:46px;
+  --rad:10px;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:110px;scroll-padding-bottom:96px}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+input,select,button,textarea{font-family:inherit;touch-action:manipulation}
+
+/* 品牌頁首 */
+header.brand-hdr{
+  background:var(--card);border-bottom:1px solid var(--line);
+  padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:sticky;top:0;z-index:25
+}
+.brand-mark{display:flex;align-items:center;gap:10px}
+.brand-seal{
+  width:36px;height:36px;border-radius:8px;background:var(--brand);color:#fff;
+  font-family:var(--serif);font-weight:700;font-size:18px;display:grid;place-items:center;
+  box-shadow:0 2px 6px rgba(139,30,36,.25);flex-shrink:0
+}
+.brand-mark h1{margin:0;font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.1em;color:var(--ink)}
+.brand-sub{font-size:12px;color:var(--gold);letter-spacing:.1em;font-weight:600;margin-top:1px}
+.hdr-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.hdr-link{
+  color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0;
+  min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1;transition:all .15s
+}
+.hdr-link:hover{border-color:var(--brand);color:var(--brand)}
+
+/* 容器與卡片 */
+.wrap{max-width:680px;margin:0 auto;padding:16px 14px 110px}
+.wrap-wide{max-width:1100px;margin:0 auto;padding:16px 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 12px rgba(28,25,23,.03)}
+.card h2{margin:0 0 14px;min-height:36px;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.06em;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.grid2>.card{display:flex;flex-direction:column;margin-bottom:0}
+.grid2{margin-bottom:16px}
+.card-foot{margin-top:auto;padding-top:12px}
+
+/* 統一表單 */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:start}
+.fgrid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.span2{grid-column:1 / -1}
+label.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+label.fld input:not([type=checkbox]),label.fld select,input.ctl,select.ctl{
+  width:100%;height:var(--ctl);padding:0 12px;font-size:15px;color:var(--ink);background:#fff;
+  border:1px solid #D6CCC0;border-radius:var(--rad);min-width:0;transition:border-color .15s
+}
+label.fld select,select.ctl{padding:10px 10px}
+label.fld input:focus,label.fld select:focus,textarea.ctl:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(139,30,36,.1)}
+textarea.ctl{width:100%;min-height:84px;padding:10px 12px;font-size:15px;border:1px solid #D6CCC0;border-radius:var(--rad);resize:vertical;color:var(--ink)}
+
+/* 按鈕 */
+button.p,button.s,button.d,button.g{
+  height:var(--ctl);padding:0 18px;border-radius:var(--rad);font-size:15px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  white-space:nowrap;letter-spacing:.04em;transition:all .15s
+}
+button.p{background:var(--brand);color:#fff;border:1px solid var(--brand)}
+button.p:hover{background:var(--brand-d)}
+button.g{background:var(--ok);color:#fff;border:1px solid var(--ok)}
+button.s{background:#fff;color:var(--ink);border:1px solid #D6CCC0}
+button.s:hover{border-color:var(--brand);color:var(--brand)}
+button.d{background:#fff;color:var(--err);border:1px solid #FECACA}
+button.d:hover{background:var(--err-l)}
+button.sm{height:34px;padding:0 12px;font-size:13px;border-radius:8px}
+
+/* 分頁導覽與膠囊 */
+nav.tabs{background:var(--card);border-bottom:1px solid var(--line);padding:6px 14px;display:flex;gap:6px;overflow-x:auto;position:sticky;top:65px;z-index:20}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{background:none;border:0;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+nav.tabs button.on{background:var(--brand);color:#fff}
+
+.pill-bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.pill-bar.wrap-pills{flex-wrap:wrap;overflow-x:visible}
+.pill-bar::-webkit-scrollbar{display:none}
+.pill{border:1px solid var(--line);background:#fff;color:var(--muted);min-height:40px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s;display:inline-flex;align-items:center}
+.pill.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi small{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.04em}
+.kpi b{display:block;font-size:22px;margin-top:4px;font-variant-numeric:tabular-nums;font-family:var(--serif)}
+.pos{color:var(--ok)}.neg{color:var(--err)}
+
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-gold{background:var(--gold-l);color:#8C6B2D;border:1px solid #EADBC0}
+.b-new{background:#FEF3C7;color:#92400E}
+.b-make{background:#DBEAFE;color:#1E40AF}
+.b-ready{background:var(--ok-l);color:var(--ok)}
+.b-done{background:#F3F4F6;color:#57534E}
+.b-sold,.b-cancel{background:var(--err-l);color:var(--err)}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+.chart{position:relative;height:290px}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 0;line-height:1.5}
+
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 8px;border-bottom:1px solid #F3EDE4;text-align:left;font-size:14px}
+th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.open-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;margin-top:8px}
+.open-pill.is-open{background:rgba(240,253,244,.95);color:#166534}
+.open-pill.is-closed{background:rgba(254,242,242,.95);color:#B91C1C}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{padding-right:46px}
+.pw-toggle{position:absolute;right:6px;height:34px;min-width:36px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;border-radius:6px}
+.pw-toggle:hover{color:var(--brand)}
+.invite-box{background:var(--gold-l);border:1.5px solid #EADBC0;border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
+.invite-code{font-family:monospace;font-size:24px;font-weight:800;letter-spacing:.18em;color:var(--brand)}
+
+.order-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+.order-card.st-待店家確認,.order-card.st-新訂單{border-left:4px solid #D97706}
+.order-card.st-製作中{border-left:4px solid #2563EB}
+.order-card.st-可取餐{border-left:4px solid var(--ok)}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 22px;border-radius:999px;font-size:14px;font-weight:600;display:none;z-index:80;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+@media(max-width:700px){
+  header.brand-hdr{padding:10px 12px}
+  .brand-mark h1{font-size:16px;letter-spacing:.05em}
+  .brand-sub{display:none}
+  .hdr-link{font-size:12px;min-height:42px;padding:0 11px}
+  button.sm{min-height:42px}
+  .pill{min-height:42px}
+  .grid2,.fgrid-2{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}

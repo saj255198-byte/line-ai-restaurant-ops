@@ -1,0 +1,22 @@
+{
+  "name": "snack-shop-line-backoffice",
+  "version": "1.0.0",
+  "description": "小吃店 LINE 後台管理系統（專題）：用 LINE 記帳、統計、改菜單、接單與行銷",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "seed": "node scripts/seed.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node tests/run-tests.mjs",
+    "pack": "node scripts/pack.mjs",
+    "db:init": "wrangler d1 execute snack-db --remote --file=db/schema.sql && wrangler d1 execute snack-db --remote --file=db/seed.sql",
+    "db:migrate": "wrangler d1 execute snack-db --remote --file=db/migrations/0001_security_audit.sql",
+    "deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

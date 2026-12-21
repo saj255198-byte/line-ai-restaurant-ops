@@ -1,0 +1,37 @@
+name = "snack-line-backoffice"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "snack-db"
+database_id = "1641fe6d-9781-445c-847f-8c7442efd97e"
+
+# 每天 22:00（台灣時間）= 14:00 UTC：提醒店家記帳
+[triggers]
+crons = ["0 14 * * *"]
+
+[vars]
+SHOP_NAME = "台式小吃店"
+
+[observability]
+enabled = true
+
+# Staging 測試環境（部署前可先 npx wrangler deploy --env staging 驗證）
+[env.staging]
+name = "snack-line-backoffice-staging"
+[env.staging.vars]
+SHOP_NAME = "台式小吃店（測試環境）"
+
+# 機密請用 `wrangler secret put` 設定，不要寫在這裡：
+#   ADMIN_PASSWORD, SESSION_SECRET,
+#   LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN,
+#   AZURE_DOC_ENDPOINT, AZURE_DOC_KEY,             # Azure AI Document Intelligence (F0 永久免費)
+#   AZURE_SPEECH_REGION, AZURE_SPEECH_KEY,         # Azure AI Speech (F0 永久免費)
+#   AZURE_LANG_ENDPOINT, AZURE_LANG_KEY,           # Azure AI Language (F0 永久免費)
+#   GEMINI_API_KEY（選用）

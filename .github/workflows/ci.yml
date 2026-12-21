@@ -1,0 +1,25 @@
+name: CI Security & QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check no committed secrets file
+        run: |
+          if [ -f config.ini ] || [ -f .dev.vars ]; then
+            echo "ERROR: config.ini or .dev.vars must not be committed!"
+            exit 1
+          fi
+      - name: Initialize local test database
+        run: npm run seed
+      - name: Run QA & Security test suite
+        run: npm test

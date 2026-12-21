@@ -1,0 +1,24 @@
+# 機密環境變數與本機資料庫（切勿提交至公開 Git 倉庫）
+config.ini
+.env
+.env.*
+.dev.vars
+db/local.db
+db/*.db
+db/*.sqlite
+db/*.sqlite3
+
+# 工具與系統暫存檔
+.venv/
+venv/
+__pycache__/
+*.pyc
+node_modules/
+.wrangler/
+.DS_Store
+*.log
+
+# 內部報告與簡報大圖（不納入公開程式碼倉庫）
+docs/
+*.jpeg
+*.jpg

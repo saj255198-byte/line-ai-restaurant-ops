@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#8B1E24">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>台式小吃店｜線上外帶預訂</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+/* 現代東方麵食美學：單欄條列菜單與底部規格彈窗 */
+.hero{
+  background:linear-gradient(135deg,#8B1E24 0%,#6B1419 100%);
+  color:#fff;padding:24px 18px 20px;border-radius:16px;margin-bottom:14px;
+  position:relative;overflow:hidden
+}
+.hero::after{
+  content:"";position:absolute;right:-24px;top:-24px;width:130px;height:130px;
+  border-radius:50%;border:1px solid rgba(253,230,138,.2)
+}
+.hero-kicker{font-size:12px;letter-spacing:.16em;color:#FDE68A;font-weight:600}
+.hero h2{margin:4px 0 6px;font-family:var(--serif);font-size:22px;color:#fff;letter-spacing:.08em}
+.hero p{margin:0;font-size:14px;color:rgba(255,255,255,.92)}
+
+.promo-bar{
+  background:var(--gold-l);border:1px solid #EADBC0;border-radius:12px;
+  padding:10px 14px;margin-bottom:14px;font-size:14px;color:#6E4F1D;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;line-height:1.5
+}
+.promo-tag{white-space:nowrap;display:inline-flex;align-items:center}
+.cat-nav-wrap{
+  position:sticky;top:65px;z-index:20;background:var(--bg);
+  padding:8px 0 6px;margin:0 -14px 8px;padding-left:14px;padding-right:14px;
+  border-bottom:1px solid var(--line);
+  mask-image:linear-gradient(to right,#000 92%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,#000 92%,transparent 100%)
+}
+.sec-title{
+  display:flex;align-items:center;gap:10px;margin:22px 0 10px;
+  font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);letter-spacing:.08em
+}
+.sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec-title .dot{color:var(--gold)}
+
+/* 單欄垂直條列（Mobile-first） */
+.dish-list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dish-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 16px;border-bottom:1px solid #F3EDE4;cursor:pointer;transition:background .12s
+}
+.dish-row:last-child{border-bottom:0}
+.dish-row:hover{background:#FCF9F4}
+.dish-row.sold{opacity:.5;cursor:not-allowed}
+.dish-info{min-width:0;flex:1}
+.dish-name{font-size:16px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dish-meta{font-size:13px;color:var(--muted);margin-top:3px}
+.dish-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.dish-price{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--brand);white-space:nowrap}
+.dish-add{
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--brand);
+  background:#fff;color:var(--brand);font-size:20px;font-weight:600;display:grid;place-items:center;flex-shrink:0
+}
+.dish-row:hover .dish-add{background:var(--brand);color:#fff}
+.dish-qty-tag{
+  min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--brand);color:#fff;
+  font-size:12px;font-weight:700;display:inline-grid;place-items:center
+}
+
+/* 底部浮動購物車 */
+.cart-bar{
+  position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(652px,calc(100% - 28px));
+  background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:35;
+  box-shadow:0 10px 28px rgba(28,25,23,.28)
+}
+.cart-bar .sub{font-size:12px;color:#D6D3D1}
+.cart-bar .tot{font-family:var(--serif);font-size:19px;color:#FDE68A;font-weight:700}
+
+/* 底部抽屜彈窗 (Bottom Sheet) */
+.sheet-bg{position:fixed;inset:0;background:rgba(28,25,23,.48);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.sheet-bg.open{display:flex}
+.sheet{
+  background:var(--card);width:100%;max-width:540px;border-radius:20px 20px 0 0;
+  padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;
+  box-shadow:0 -8px 30px rgba(0,0,0,.18)
+}
+@media(min-width:600px){.sheet-bg{align-items:center;padding:16px}.sheet{border-radius:18px}}
+.var-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.var-opt{
+  display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+  border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:all .15s
+}
+.var-opt.sel{border-color:var(--brand);background:var(--brand-l)}
+.var-opt b{color:var(--brand);font-family:var(--serif);font-size:16px}
+.qty-ctrl{display:flex;align-items:center;gap:14px}
+.qty-ctrl button{width:44px;height:44px;border-radius:50%;border:1px solid #D6CCC0;background:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
+.qty-ctrl span{font-size:18px;font-weight:700;min-width:24px;text-align:center}
+
+/* 星等評分 */
+.stars{display:flex;gap:6px;font-size:28px;cursor:pointer;user-select:none}
+.stars span{color:#E7E0D6;transition:color .12s}
+.stars span.on{color:#D97706}
+.privacy-box{margin-top:12px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--muted)}
+.privacy-box label{display:flex;align-items:flex-start;gap:8px;cursor:pointer;color:var(--ink)}
+.field-err{font-size:12px;color:var(--err);margin-top:2px;line-height:1.4}
+.field-err:empty{display:none}
+.toast{bottom:92px}
+</style>
+</head><body>
+<header class="brand-hdr">
+  <div class="brand-mark">
+    <div class="brand-seal" aria-hidden="true">味</div>
+    <div>
+      <h1 id="shopName">台式小吃店</h1>
+      <div class="brand-sub">TAIWANESE KITCHEN · 線上外帶預訂</div>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <button type="button" class="hdr-link" id="btnMyOrders" style="cursor:pointer">📦 我的訂單</button>
+    <button type="button" class="hdr-link" id="btnOpenFb" style="cursor:pointer">💬 反饋</button>
+    <a class="hdr-link" href="/admin.html">管理員</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="hero-kicker">FRESHLY MADE DAILY</div>
+    <h2>現點現煮・外帶免排隊</h2>
+    <p id="shopHours">營業時間：11:00 - 20:30（每週一公休）｜免預先支付，到店取餐現場付款</p>
+    <div id="openStatusPill" class="open-pill is-open" hidden></div>
+  </div>
+
+  <div id="promoBar" class="promo-bar" hidden></div>
+  <div id="trackCard" class="card" hidden style="border:1.5px solid var(--ok);background:var(--ok-l)" aria-live="polite"></div>
+
+  <div class="cat-nav-wrap">
+    <nav class="pill-bar" id="catBar" aria-label="菜單分類" style="margin:0"></nav>
+  </div>
+
+  <div id="menuSections"></div>
+</main>
+
+<!-- 顧客意見反饋彈窗 -->
+<div class="sheet-bg" id="fbSheet" role="dialog" aria-modal="true" aria-labelledby="fbSheetTitle">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 id="fbSheetTitle" style="margin:0;font-family:var(--serif)">💬 顧客意見反饋</h2>
+      <button type="button" class="s sm" id="fbClose" aria-label="關閉視窗" style="width:36px;padding:0;font-size:16px">✕</button>
+    </div>
+    <p class="hint" style="margin-bottom:12px">歡迎留下對餐點口味、份量或服務的建議，您的回饋將直接傳達給店長。</p>
+    <div style="margin-bottom:12px">
+      <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px">整體滿意度</div>
+      <div class="stars" id="starBar" role="radiogroup" aria-label="整體滿意度">
+        <span data-v="1" class="on" role="radio" tabindex="0" aria-label="1顆星">★</span>
+        <span data-v="2" class="on" role="radio" tabindex="0" aria-label="2顆星">★</span>
+        <span data-v="3" class="on" role="radio" tabindex="0" aria-label="3顆星">★</span>
+        <span data-v="4" class="on" role="radio" tabindex="0" aria-label="4顆星">★</span>
+        <span data-v="5" class="on" role="radio" tabindex="0" aria-label="5顆星">★</span>
+      </div>
+    </div>
+    <div class="fgrid-2">
+      <label class="fld">您的稱呼（選填）<input id="fbName" placeholder="例：王先生"></label>
+      <label class="fld">聯絡電話（選填）<input id="fbPhone" inputmode="tel" placeholder="若需回覆可留下電話"></label>
+      <label class="fld span2">意見內容 *<textarea class="ctl" id="fbComment" required placeholder="請輸入您的用餐體驗或建議..."></textarea></label>
+    </div>
+    <div style="margin-top:14px"><button class="p" style="width:100%" id="btnSendFb" type="button">送出意見反饋</button></div>
+  </div>
+</div>
+
+<!-- 底部浮動購物車 -->
+<div class="cart-bar" id="cartBar" hidden>
+  <div>
+    <div class="sub" id="cartSub">已選 0 份餐點</div>
+    <div class="tot" id="cartTot">$0</div>
+  </div>
+  <button class="p" style="height:44px" id="btnOpenCart" type="button">檢視購物車</button>
+</div>
+
+<!-- 底部抽屜：我的外帶訂單紀錄 -->
+<div class="sheet-bg" id="myOrdersSheet" role="dialog" aria-modal="true" aria-labelledby="moTitle">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 id="moTitle" style="margin:0;font-family:var(--serif)">📦 我的外帶訂單紀錄</h2>
+      <button class="s sm" id="moClose" type="button" aria-label="關閉視窗">✕</button>
+    </div>
+    <p class="hint" style="margin-bottom:12px">顯示您在此裝置送出的外帶申請與即時審單進度（從 LINE 開啟下單亦會同步至 LINE「我的訂單」）。</p>
+    <div id="myOrdersList"></div>
+    <div style="margin-top:12px"><button class="p" style="width:100%" id="moBackMenu" type="button">🍜 繼續瀏覽菜單／再點一單</button></div>
+  </div>
+</div>
+
+<!-- 規格選擇彈窗 -->
+<div class="sheet-bg" id="itemSheet" role="dialog" aria-modal="true" aria-labelledby="shName">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div>
+        <small id="shCat" style="color:var(--gold);font-weight:600"></small>
+        <h2 id="shName" style="margin:2px 0 0;font-family:var(--serif);font-size:20px"></h2>
+      </div>
+      <button class="s sm" id="shClose" type="button" aria-label="關閉視窗">關閉</button>
+    </div>
+    <div id="shVarBox"></div>
+    <div class="row" style="justify-content:space-between;margin:14px 0">
+      <span style="font-weight:600">份數</span>
+      <div class="qty-ctrl">
+        <button id="shMinus" type="button" aria-label="減少份數">−</button>
+        <span id="shQty" aria-live="polite">1</span>
+        <button id="shPlus" type="button" aria-label="增加份數">+</button>
+      </div>
+    </div>
+    <label class="fld">單品備註（選填）<input id="shNote" placeholder="例：不加蔥、不要香菜、麵條偏硬"></label>
+    <div style="margin-top:14px"><button class="p" style="width:100%" id="shAddBtn" type="button">加入購物車</button></div>
+  </div>
+</div>
+
+<!-- 購物車結帳彈窗 -->
+<div class="sheet-bg" id="cartSheet" role="dialog" aria-modal="true" aria-labelledby="csTitle">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 id="csTitle" style="margin:0;font-family:var(--serif)">確認外帶預訂</h2>
+      <button class="s sm" id="csClose" type="button" aria-label="關閉視窗">關閉</button>
+    </div>
+    <div id="csClosedNotice" class="promo-bar" hidden style="background:var(--err-l);border-color:#FECACA;color:var(--err)"></div>
+    <div id="csItems"></div>
+    <div id="csPrice" style="margin:12px 0;padding:12px;background:var(--bg);border-radius:10px;font-size:14px"></div>
+    <div class="fgrid-2">
+      <label class="fld">取餐人稱呼 *<input id="oName" required autocomplete="name" placeholder="例：王小明"></label>
+      <label class="fld">聯絡電話 *<input id="oPhone" required type="tel" inputmode="tel" autocomplete="tel" placeholder="例：0912-345-678"><span class="field-err" id="oPhoneErr"></span></label>
+      <label class="fld span2">預計取餐時間<select id="oPickup">
+        <option value="15分鐘後">約 15 分鐘後取餐</option>
+        <option value="30分鐘後">約 30 分鐘後取餐</option>
+        <option value="12:00">今日 12:00</option>
+        <option value="17:30">今日 17:30</option>
+        <option value="18:30">今日 18:30</option>
+      </select></label>
+      <label class="fld span2">整筆訂單備註（選填）<input id="oNote" placeholder="例：需免洗筷兩雙、湯麵分開裝"></label>
+    </div>
+    <div class="privacy-box">
+      <label>
+        <input type="checkbox" id="oPrivacy" checked>
+        <span>我同意本店僅將上述稱呼與電話用於本次外帶取餐聯繫與訂單確認，不作其他用途。</span>
+      </label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="s" style="flex:1" id="btnKeepShopping" type="button">➕ 繼續加點</button>
+      <button class="p" style="flex:2" id="btnSubmitOrder" type="button">送出外帶申請</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/order.js"></script>
+</body></html>

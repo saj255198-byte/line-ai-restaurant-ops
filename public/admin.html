@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>台式小吃店｜管理員後台</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/chart.umd.min.js"></script>
+<style>
+.login-wrap{min-height:80vh;display:grid;place-items:center;padding:16px}
+.login-box{width:100%;max-width:380px;text-align:center;padding:28px 24px}
+.login-box .brand-seal{width:52px;height:52px;font-size:26px;margin:0 auto 12px}
+</style>
+</head><body>
+<header class="brand-hdr">
+  <div class="brand-mark">
+    <div class="brand-seal">味</div>
+    <div>
+      <h1><span id="shopTitle">台式小吃店</span>｜管理員後台</h1>
+      <div class="brand-sub">MERCHANT BACKOFFICE · 需管理員身分認證</div>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <a class="hdr-link" href="/">🛒 客人點餐頁</a>
+    <button class="s sm" id="btnLogout" hidden>登出</button>
+  </div>
+</header>
+
+<!-- 未登入管理員：只顯示認證登入頁 -->
+<div class="login-wrap" id="loginGate">
+  <div class="card login-box">
+    <div class="brand-seal">味</div>
+    <h2 style="justify-content:center;margin-bottom:6px">管理員身分認證</h2>
+    <p class="hint" style="margin-bottom:18px">僅限經認證之管理員存取帳務、菜單與顧客資料。</p>
+    <label class="fld" style="text-align:left;margin-bottom:12px">管理員密碼
+      <div class="pw-wrap">
+        <input type="password" id="loginPw" autocomplete="current-password" placeholder="請輸入管理員密碼" autofocus>
+        <button type="button" class="pw-toggle" id="btnTogglePw" aria-label="顯示或隱藏密碼">顯示</button>
+      </div>
+    </label>
+    <p class="hint" id="loginLockHint" hidden style="color:var(--err);margin-bottom:10px"></p>
+    <button class="p" style="width:100%" id="btnLogin" type="button">登入管理員後台</button>
+    <p class="hint" style="margin-top:12px">一般顧客請前往 <a href="/" style="color:var(--brand)">台式小吃店外帶點餐頁</a></p>
+  </div>
+</div>
+
+<!-- 已認證管理員主介面 -->
+<div id="adminApp" hidden>
+<nav class="tabs" id="navTabs">
+  <button data-t="ledger" class="on">📝 細項記帳</button>
+  <button data-t="orders">📦 外帶訂單 <span id="orderBadge" class="badge b-new" hidden>0</span></button>
+  <button data-t="menu">🍜 菜單管理</button>
+  <button data-t="stats">📊 統計與預測</button>
+  <button data-t="marketing">📣 行銷與反饋</button>
+  <button data-t="guide">📖 操作說明</button>
+</nav>
+<div class="wrap-wide">
+
+<!-- 1. 細項記帳 -->
+<section id="ledger">
+  <div class="card">
+    <h2><span>📅 記帳日期與當日摘要</span>
+      <div class="row">
+        <input type="date" id="lDate" aria-label="選擇記帳日期" class="ctl" style="width:170px;height:40px">
+        <button class="s sm" style="height:38px" id="btnToggleClose">標記本日公休</button>
+      </div>
+    </h2>
+    <div class="kpis" id="dayKpis" style="margin-bottom:0"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>💰 新增收入</h2>
+      <div class="fgrid">
+        <label class="fld">收入管道<select id="incChan"></select></label>
+        <label class="fld">金額<input type="number" id="incAmt" inputmode="numeric" placeholder="例：12500"></label>
+        <label class="fld span2">備註（選填）<input id="incNote" placeholder="例：午間團訂、UberEat 結算"></label>
+      </div>
+      <div class="card-foot"><button class="g" style="width:100%" id="btnAddInc">＋ 記錄收入</button></div>
+    </div>
+    <div class="card">
+      <h2><span>🧾 新增支出明細</span><button class="s sm" type="button" id="btnReceiptScan">📸 拍照辨識收據</button><input type="file" id="receiptFile" accept="image/*" hidden></h2>
+      <div class="fgrid">
+        <label class="fld">支出類別<select id="expCat"></select></label>
+        <label class="fld">品項名稱<input id="expItem" placeholder="例：溫體豬肉、青菜、紙碗"></label>
+        <label class="fld">金額<input type="number" id="expAmt" inputmode="numeric" placeholder="例：3200"></label>
+        <label class="fld">廠商（選填）<input id="expVendor" placeholder="例：建國肉舖"></label>
+      </div>
+      <div class="card-foot"><button class="p" style="width:100%" id="btnAddExp">＋ 記錄支出明細</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>
+      <span>🤖 ML 智慧備料參考（模擬歷史資料 × 天氣預報 × 台灣節日 × 時事）</span>
+      <span class="row">
+        <select id="mlDate" aria-label="選擇備料預測日期" class="ctl" style="width:155px;height:40px;font-size:13px"></select>
+        <select id="mlEvent" aria-label="選擇外部情境因子" class="ctl" style="width:225px;height:40px;font-size:13px">
+          <option value="normal">📰 一般營業日 (×1.00)</option>
+          <option value="typhoon">🌀 颱風／豪雨（外送升、葉菜控量）</option>
+          <option value="election">🗳️ 選舉造勢期間 (×0.91 來客較淡)</option>
+          <option value="stock_drop">📉 股市大跌／保守 (×0.94)</option>
+        </select>
+      </span>
+    </h2>
+    <div id="mlSummary" class="hint" style="margin-bottom:10px">載入模型預測中...</div>
+    <div style="overflow:auto"><table id="mlPrepTable"></table></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>當日收入明細</h2><div style="overflow:auto"><table id="incTable"></table></div></div>
+    <div class="card"><h2>當日支出明細</h2><div style="overflow:auto"><table id="expTable"></table></div></div>
+  </div>
+</section>
+
+<!-- 2. 外帶訂單看板 -->
+<section id="orders" hidden>
+  <div class="card">
+    <h2><span>📦 外帶預訂訂單看板</span><button class="s sm" id="btnRefOrders">↻ 重新整理</button></h2>
+    <div class="pill-bar wrap-pills" id="orderFilter">
+      <button class="pill on" data-s="">全部</button>
+      <button class="pill" data-s="待店家確認">⏳ 待店家確認</button>
+      <button class="pill" data-s="製作中">🍳 製作中</button>
+      <button class="pill" data-s="可取餐">🔔 可取餐</button>
+      <button class="pill" data-s="已完成">✅ 已完成</button>
+      <button class="pill" data-s="已婉拒">❌ 已婉拒</button>
+      <button class="pill" data-s="已取消">已取消</button>
+    </div>
+    <p class="hint" style="margin-bottom:10px">客人送出點餐後須由店家點「✅ 確認收單」或「❌ 婉拒接單」，決定後會即時通知客人網頁與 LINE；點「完成取餐」自動記入外帶收入並累積點數。</p>
+    <div id="orderList"></div>
+  </div>
+</section>
+
+<!-- 3. 菜單管理（支援大小份規格與主廚推薦） -->
+<section id="menu" hidden>
+  <div class="card">
+    <h2>➕ 新增 / 修改菜品</h2>
+    <input type="hidden" id="mId">
+    <div class="fgrid">
+      <label class="fld">分類<input id="mCat" list="mCatList" placeholder="例：湯麵類、小菜類"></label>
+      <label class="fld">品項名稱<input id="mName" placeholder="例：乾意麵"></label>
+      <label class="fld">單價（無大小份時填）<input type="number" id="mPrice" inputmode="numeric" placeholder="50"></label>
+      <label class="fld">主廚推薦<select id="mFeat"><option value="0">一般品項</option><option value="1">✦ 主廚精選推薦</option></select></label>
+      <label class="fld span2">大小份規格（選填，格式：小份:50, 大份:100）<input id="mVars" placeholder="例：小份:50, 大份:100（若單一價格請留空）"></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="p" id="btnSaveMenu" style="flex:1">儲存菜品</button>
+      <button class="s" id="btnClearMenu">清除表單</button>
+    </div>
+    <datalist id="mCatList"></datalist>
+  </div>
+  <div class="card">
+    <h2><span>🍜 菜單清單</span><input id="mSearch" aria-label="搜尋菜品" class="ctl" placeholder="搜尋菜品..." style="width:200px;height:40px"></h2>
+    <div class="pill-bar wrap-pills" id="menuCatFilter"></div>
+    <div style="overflow:auto"><table id="menuTable"></table></div>
+  </div>
+</section>
+
+<!-- 4. 統計與預測 -->
+<section id="stats" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">📊 營運數據分析與業績預測</h2>
+      <select id="sYear" aria-label="選擇統計年份" class="ctl" style="width:160px;height:40px"></select>
+    </div>
+  </div>
+  <div class="kpis" id="statKpis"></div>
+  <div class="grid2">
+    <div class="card" style="grid-column:1/-1"><h2>月營收 / 支出 / 毛利趨勢</h2><div class="chart"><canvas id="chTrend"></canvas></div></div>
+    <div class="card"><h2>🧾 支出結構分佈（細項分析）</h2><div class="chart"><canvas id="chExpCat"></canvas></div></div>
+    <div class="card"><h2>💰 收入管道分佈</h2><div class="chart"><canvas id="chChan"></canvas></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>年度營運對比（雙軸：左月均毛利／右全年總毛利）</h2><div class="chart"><canvas id="chYearDual"></canvas></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>🔮 未來 7 天業績預估（備料參考）</h2>
+      <div style="overflow:auto"><table id="fcTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>🔥 外帶熱銷品項排行</h2>
+      <div style="overflow:auto"><table id="topTable"></table></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>🔐 變更管理員密碼</h2>
+      <p class="hint" style="margin-bottom:10px">密碼以 PBKDF2 加鹽雜湊儲存（最低 8 碼），變更後將自動登出其他已登入裝置。</p>
+      <div class="fgrid">
+        <label class="fld span2">目前密碼<input type="password" id="oldPw" autocomplete="current-password" placeholder="請輸入目前密碼"></label>
+        <label class="fld span2">新密碼（至少 8 碼）<input type="password" id="newPw" autocomplete="new-password" placeholder="請輸入新密碼"></label>
+      </div>
+      <div class="card-foot"><button type="button" class="p" style="width:100%" id="btnChangePw">更新管理員密碼</button></div>
+    </div>
+    <div class="card">
+      <h2><span>🛡️ 近期系統安全與操作稽核紀錄</span><button type="button" class="s sm" id="btnRefAudit">↻ 重新整理</button></h2>
+      <div style="overflow:auto;max-height:260px"><table id="auditTable"><tr><td class="hint">載入中...</td></tr></table></div>
+    </div>
+  </div>
+
+  <details class="card" style="cursor:pointer">
+    <summary style="font-family:var(--serif);font-size:15px;font-weight:700;color:var(--muted)">🔧 開發者／技術檢視：Python Scikit-Learn 模型評估與特徵重要度（點擊展開）</summary>
+    <div class="grid2" style="margin-top:14px;cursor:default">
+      <div>
+        <h2 style="font-size:15px">🧪 Python 模型評估（80/20 時間序列切分）</h2>
+        <p id="mlDatasetInfo" class="hint" style="margin-bottom:8px"></p>
+        <div style="overflow:auto"><table id="mlModelTable"></table></div>
+      </div>
+      <div>
+        <h2 style="font-size:15px">🔍 模型特徵重要度（Gradient Boosting）</h2>
+        <div id="mlFeatBars" style="display:grid;gap:8px;margin-top:8px"></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- 5. 行銷與反饋（自訂問候/公告推播、滿額方案、意見反饋、顧客名單） -->
+<section id="marketing" hidden>
+  <div class="card">
+    <h2>📢 自訂 LINE 推播（問候客人／店休公告／新品通知）</h2>
+    <p class="hint" style="margin-bottom:10px">不一定要辦折扣活動！可隨時編寫問候、提醒吃飯、臨時公休或新品消息，一鍵推播給所有訂閱顧客。</p>
+    <div class="pill-bar wrap-pills" id="bcTemplates">
+      <button type="button" class="pill" data-tpl="greet">☀️ 午間問候範本</button>
+      <button type="button" class="pill" data-tpl="closed">🏖 臨時公休公告</button>
+      <button type="button" class="pill" data-tpl="rain">🌧 雨天外帶提醒</button>
+      <button type="button" class="pill" data-tpl="new">🍜 新品／回歸通知</button>
+    </div>
+    <div class="fgrid">
+      <label class="fld span2">推播標題 *<input id="bcTitle" placeholder="例：☀️ 中午好！今天想吃碗熱騰騰的意麵嗎？"></label>
+      <label class="fld span2">推播內容 *<textarea id="bcBody" class="ctl" placeholder="自由輸入想對客人說的話，例如問候、提醒點餐、公休公告等..."></textarea></label>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:12px">
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer">
+        <input type="checkbox" id="bcIncludeBtn" checked> 卡片底部附上「🍜 立即看菜單點餐」按鈕
+      </label>
+      <button class="p" id="btnSendCustomBc" type="button">📣 立即推播給所有訂閱顧客</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="campFormTitle">🎁 新增 / 修改滿額打折方案</h2>
+    <input type="hidden" id="cId">
+    <div class="fgrid">
+      <label class="fld">方案名稱<input id="cTitle" placeholder="例：外帶滿 150 打 9 折"></label>
+      <label class="fld">滿額門檻（元）<input type="number" id="cMin" placeholder="150"></label>
+      <label class="fld">折扣率（% 折讓，例 10 = 打9折、15 = 打85折）<input type="number" id="cVal" placeholder="10"></label>
+      <label class="fld">結束日期<input type="date" id="cEnd" value="2027-01-31"></label>
+      <label class="fld span2">方案說明<input id="cDesc" placeholder="會顯示於客人點餐頁與 LINE 推播卡片"></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="p" id="btnSaveCamp" style="flex:1">儲存滿額優惠方案</button>
+      <button class="s" id="btnClearCamp">清除</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📣 滿額打折方案列表（點「編輯」可直接修改）</h2>
+    <div style="overflow:auto"><table id="campTable"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>💬 顧客意見反饋</h2>
+    <div style="overflow:auto"><table id="fbTable"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>👥 顧客名單與點數</h2>
+    <div style="overflow:auto"><table id="custTable"></table></div>
+  </div>
+</section>
+
+<!-- 6. 操作說明 -->
+<section id="guide" hidden>
+  <div class="card">
+    <h2>📖 管理員後台操作指南</h2>
+    <div style="display:grid;gap:12px;font-size:14px;line-height:1.65">
+      <div><b>1. 📝 細項記帳</b>：選擇日期後可分別記錄「收入（內用／外帶／現場／UberEat／FoodPanda）」與「12 類支出明細（肉品、蔬菜、麵米、包材、租金、人事、水電瓦斯等，含品項與廠商）」，下方附有每日備料參考。若當天休息可點「標記本日公休」。</div>
+      <div><b>2. 📦 外帶訂單看板</b>：客人送出外帶申請後狀態為「待店家確認」，點擊 <b>「✅ 確認收單」</b> 或 <b>「❌ 婉拒接單」</b> 會立即通知客人網頁與 LINE；點 <b>「✅ 完成取餐」</b> 會自動寫入外帶收入並累積顧客點數。</div>
+      <div><b>3. 🍜 菜單管理</b>：可新增菜品、設定大小份規格（例：<code>小份:50, 大份:100</code>）、切換「✦ 主廚精選推薦」、一鍵設「今日售完」或「下架」，改完立刻同步到客人點餐頁與 LINE 菜單。</div>
+      <div><b>4. 📊 統計與預測</b>：檢視各年／各月收支毛利趨勢、<b>支出結構圓餅圖</b>、收入管道分佈、年度雙軸比較、外帶熱銷排行與未來 7 天業績預估。</div>
+      <div><b>5. 📣 行銷與反饋</b>：可自由編輯問候、公休公告或新品通知一鍵推播給訂閱顧客，也能管理「滿額打折」方案，並在下方查看所有顧客星等評分與意見反饋。</div>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:#EADBC0;background:var(--gold-l)">
+    <h2><span>🔑 LINE 管理員一鍵開通（一次性邀請碼）</span><button type="button" class="p sm" id="btnGenLineInvite">產生 10 分鐘邀請碼</button></h2>
+    <p class="hint">為避免密碼留在 LINE 聊天紀錄，請點擊上方按鈕產生一次性邀請碼（10 分鐘內有效、單次使用），再到 LINE 官方帳號輸入即可開通管理員模式；體驗完傳 <code>切換客人</code> 可隨時切回顧客模式。</p>
+    <div id="lineInviteBox" class="invite-box" hidden>
+      <div>
+        <div class="hint" style="margin:0">請在 LINE 聊天室輸入：</div>
+        <div class="invite-code" id="lineInviteCmd">開通 ------</div>
+        <div class="hint" id="lineInviteExp" style="margin:2px 0 0"></div>
+      </div>
+      <button type="button" class="s sm" id="btnCopyInvite">📋 複製開通指令</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>💬 LINE 官方帳號指令速查表（店家端 vs 客人端）</h2>
+    <p class="hint" style="margin-bottom:10px">串接 LINE 官方帳號後，使用上方產生的一次性邀請碼輸入 <code>開通 &lt;邀請碼&gt;</code> 即可切換至店家管理員模式，傳 <code>切換客人</code> 可隨時切回顧客模式；一般客人加好友預設為顧客身分，無法存取任何帳務資料。</p>
+    <div style="overflow:auto">
+      <table>
+        <tr><th>身分</th><th>功能</th><th>LINE 指令範例</th></tr>
+        <tr><td><span class="badge b-gold">管理員</span></td><td>開啟後台選單</td><td><code>選單</code>、<code>說明</code></td></tr>
+        <tr><td><span class="badge b-gold">管理員</span></td><td>AI 細項支出記帳</td><td><code>買溫體豬肉 3200、青菜 850、紙碗 600</code>（自動分類）</td></tr>
+        <tr><td><span class="badge b-gold">管理員</span></td><td>拍照記帳</td><td>直接在 LINE <b>傳送收據／進貨單照片</b>，自動辨識金額與類別入帳</td></tr>
+        <tr><td><span class="badge b-gold">管理員</span></td><td>語音記帳</td><td>直接在 LINE <b>傳送語音訊息</b>（例：內用一萬四、買豬肉三千二）</td></tr>
+        <tr><td><span class="badge b-gold">管理員</span></td><td>記錄收入 / 公休</td><td><code>內用 14000</code>、<code>外送 UE 28000</code>、<code>18000 9500</code>、<code>公休</code></td></tr>
+        <tr><td><span class="badge b-gold">管理員</span></td><td>營運統計與 7 天預測</td><td><code>本日</code>、<code>本月</code>、<code>今年</code>、<code>預測</code></td></tr>
+        <tr><td><span class="badge b-gold">管理員</span></td><td>智慧備料清單</td><td><code>備料</code>、<code>明天備料</code>、<code>備料 颱風</code>、<code>備料 選舉</code></td></tr>
+        <tr><td><span class="badge b-gold">管理員</span></td><td>即時改菜單 / 售完</td><td><code>乾意麵(小) 改 55</code>、<code>鯊魚醃 售完</code>、<code>鯊魚醃 補貨</code></td></tr>
+        <tr><td><span class="badge b-gold">管理員</span></td><td>審單與推播取餐</td><td><code>訂單</code>、<code>接單 1</code>、<code>婉拒 1</code>、<code>可取餐 1</code>、<code>完成 1</code></td></tr>
+        <tr><td><span class="badge b-gold">管理員</span></td><td>行銷優惠群發</td><td><code>行銷</code>、<code>推播活動 1</code></td></tr>
+        <tr><td><span class="badge b-ready">客人</span></td><td>自由口語點餐（支援中文數字/錯字/備註）</td><td><code>乾意麵1、豆乾1</code>、<code>兩碗魯肉飯大不要蔥 跟一份豬腳小份</code></td></tr>
+        <tr><td><span class="badge b-ready">客人</span></td><td>修改購物車 / 送單</td><td><code>不要豆乾了</code>、<code>重來</code>、<code>就這樣</code>、<code>半小時後去拿</code>、<code>18:00取餐</code></td></tr>
+        <tr><td><span class="badge b-ready">客人</span></td><td>問營業 / 推薦 / 付款 / 查單</td><td><code>幾點開</code>、<code>推薦什麼</code>、<code>可以刷卡嗎</code>、<code>好了嗎</code>、<code>有打折嗎</code></td></tr>
+        <tr><td><span class="badge b-ready">客人</span></td><td>給予意見反饋</td><td><code>反饋</code>、<code>建議 湯頭很讚，希望能多一點青菜</code></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>🔐 變更管理員密碼</h2>
+      <p class="hint" style="margin-bottom:10px">密碼以 PBKDF2 加鹽雜湊儲存（最低 8 碼），變更後將自動登出其他已登入裝置。</p>
+      <div class="fgrid">
+        <label class="fld span2">目前密碼<input type="password" id="oldPw" autocomplete="current-password" placeholder="請輸入目前密碼"></label>
+        <label class="fld span2">新密碼（至少 8 碼）<input type="password" id="newPw" autocomplete="new-password" placeholder="請輸入新密碼"></label>
+      </div>
+      <div class="card-foot"><button type="button" class="p" style="width:100%" id="btnChangePw">更新管理員密碼</button></div>
+    </div>
+    <div class="card">
+      <h2><span>🛡️ 近期系統安全與操作稽核紀錄</span><button type="button" class="s sm" id="btnRefAudit">↻ 重新整理</button></h2>
+      <div style="overflow:auto;max-height:260px"><table id="auditTable"><tr><td class="hint">載入中...</td></tr></table></div>
+    </div>
+  </div>
+
+  <details class="card" style="cursor:pointer">
+    <summary style="font-family:var(--serif);font-size:15px;font-weight:700;color:var(--muted)">🔧 開發者／技術檢視：Azure 3×F0 雲端 AI 串接狀態與防爆量架構（點擊展開）</summary>
+    <div style="margin-top:12px;cursor:default">
+      <p class="hint" style="margin-bottom:12px">採「B端管理員專用 × C端客人隔離」設計：Document Intelligence 與 Speech 僅限白名單管理員使用，客人點餐不消耗 Azure 配額；反饋情緒分析具備每日安全上限與本地自動降級。</p>
+      <div style="overflow:auto"><table id="azureStatusTable"><tr><td class="hint">載入中...</td></tr></table></div>
+      <p class="hint" style="margin-top:10px">啟用方式：將 Azure 3 個 <b>F0 (Free)</b> 金鑰填入 <code>config.ini</code> 後執行 <code>node scripts/sync-secrets.mjs</code> 即可加密同步至 Cloudflare Workers，超過免費額度只會限流不會自動扣款。</p>
+    </div>
+  </details>
+</section>
+
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body></html>

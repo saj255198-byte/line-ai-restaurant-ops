@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>台式小吃店｜顧客意見反饋</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.stars{display:flex;gap:8px;font-size:30px;cursor:pointer;user-select:none}
+.stars span{color:#E7E0D6;transition:color .12s}
+.stars span.on{color:#D97706}
+.done-box{text-align:center;padding:32px 18px}
+</style>
+</head><body>
+<header class="brand-hdr">
+  <div class="brand-mark">
+    <div class="brand-seal" aria-hidden="true">味</div>
+    <div>
+      <h1 id="shopName">台式小吃店</h1>
+      <div class="brand-sub">CUSTOMER FEEDBACK · 顧客意見反饋</div>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <a class="hdr-link" href="/">← 返回點餐</a>
+  </div>
+</header>
+
+<main class="wrap" style="padding-bottom:40px">
+  <div class="card" id="fbCard">
+    <h2>💬 顧客意見反饋</h2>
+    <p class="hint" style="margin-bottom:16px">感謝您光臨本店！歡迎留下對餐點口味、份量或外帶服務的建議，您的每一則回饋都會直接送達店長後台。</p>
+    <div style="margin-bottom:16px">
+      <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px">整體滿意度</div>
+      <div class="stars" id="starBar" role="radiogroup" aria-label="整體滿意度">
+        <span data-v="1" class="on" role="radio" tabindex="0" aria-label="1顆星">★</span>
+        <span data-v="2" class="on" role="radio" tabindex="0" aria-label="2顆星">★</span>
+        <span data-v="3" class="on" role="radio" tabindex="0" aria-label="3顆星">★</span>
+        <span data-v="4" class="on" role="radio" tabindex="0" aria-label="4顆星">★</span>
+        <span data-v="5" class="on" role="radio" tabindex="0" aria-label="5顆星">★</span>
+      </div>
+    </div>
+    <div class="fgrid-2">
+      <label class="fld">您的稱呼（選填）<input id="fbName" placeholder="例：王先生"></label>
+      <label class="fld">聯絡電話（選填）<input id="fbPhone" inputmode="tel" placeholder="若需回覆可留下電話"></label>
+      <label class="fld span2">意見內容 *<textarea class="ctl" id="fbComment" style="min-height:120px" placeholder="請輸入您的用餐體驗或建議..."></textarea></label>
+    </div>
+    <div style="margin-top:16px"><button class="p" style="width:100%" id="btnSendFb" type="button">送出意見反饋</button></div>
+  </div>
+
+  <div class="card done-box" id="doneCard" hidden>
+    <div style="font-size:42px;margin-bottom:8px">🙏</div>
+    <h2 style="justify-content:center;margin-bottom:6px">感謝您的寶貴意見！</h2>
+    <p class="hint" style="margin-bottom:20px">我們已收到您的回饋，將持續努力提供更美味的台式料理。</p>
+    <div class="row" style="justify-content:center">
+      <a class="hdr-link" href="/" style="background:var(--brand);color:#fff;border-color:var(--brand);padding:10px 22px">返回外帶點餐</a>
+      <button class="s sm" id="btnAgain" type="button" style="height:40px">再寫一則</button>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/feedback.js"></script>
+</body></html>

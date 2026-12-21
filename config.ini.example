@@ -1,0 +1,32 @@
+# 台式小吃店 LINE 後台管理系統 - 本機與雲端同步設定檔範本
+# 使用方式：直接填寫專案根目錄的 config.ini（已加入 .gitignore，不會被 Git 上傳）
+# 填入後：
+#   1. 本機測試：執行 node scripts/dev-server.mjs 即自動生效
+#   2. 雲端部署：執行 node scripts/sync-secrets.mjs 一鍵加密同步到 Cloudflare Workers
+
+[app]
+SHOP_NAME = 台式小吃店
+# 請自行設定至少 8 碼的強管理員密碼（初次登入後系統會自動以 PBKDF2 加鹽雜湊儲存於資料庫）
+ADMIN_PASSWORD =
+# 必填：一串隨機英文數字（至少 24 碼），用來簽章訂單追蹤碼與 LINE 購物車同步連結
+SESSION_SECRET =
+
+[line]
+LINE_CHANNEL_SECRET =
+LINE_CHANNEL_ACCESS_TOKEN =
+
+[azure_f0]
+# 1. Azure AI Document Intelligence (F0 永久免費：500 頁/月，限管理員拍照記帳)
+AZURE_DOC_ENDPOINT =
+AZURE_DOC_KEY =
+
+# 2. Azure AI Speech (F0 永久免費：5 小時/月，限管理員語音記帳)
+AZURE_SPEECH_REGION = eastasia
+AZURE_SPEECH_KEY =
+
+# 3. Azure AI Language (F0 永久免費：5,000 筆/月，反饋情緒分析與負評告警)
+AZURE_LANG_ENDPOINT =
+AZURE_LANG_KEY =
+
+[optional]
+GEMINI_API_KEY =

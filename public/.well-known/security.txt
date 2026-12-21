@@ -1,0 +1,3 @@
+Contact: mailto:security@example.com
+Preferred-Languages: zh-Hant, en
+Expires: 2027-12-31T23:59:59.000Z
