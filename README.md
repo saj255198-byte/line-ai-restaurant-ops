@@ -6,6 +6,21 @@
 
 ---
 
+## 📚 技術文件與工程規範
+
+| 文件 | 說明 |
+| :--- | :--- |
+| [需求規格書 (PRD / SRS)](./docs/需求規格書_PRD_SRS.md) | 系統痛點、角色權限矩陣、功能性需求與可測試驗收標準（AC） |
+| [技術規格書 (SDS)](./docs/技術規格書_SDS.md) | 技術選型、模組職責、完整 API 規格、資料模型與 ML 指標 |
+| [系統架構圖 (Architecture)](./docs/系統架構圖_Architecture.md) | 系統總覽、安全防禦流程、訂單狀態機、ML 管線與 ERD（Mermaid） |
+| [測試計畫與 QA 報告](./docs/測試計畫與QA報告.md) | 同構整合測試策略、9 項功能驗證與 13 項 OWASP 資安向量結果 |
+| [部署與維運手冊 (Runbook)](./docs/部署與維運Runbook.md) | Cloudflare D1 建置、Secrets 設定、上線前檢核與異常排除 |
+| [變更紀錄與資安補強歷程](./docs/變更紀錄與資安補強歷程.md) | v1.0 至 v2.0 資安加固與架構重構演進紀錄 |
+| [安全政策 (SECURITY.md)](./SECURITY.md) | 安全設計摘要與私密漏洞通報流程 |
+| [CI 自動化檢查 (ci.yml)](./.github/workflows/ci.yml) | GitHub Actions 自動執行 `seed`、`npm test` 與機密檔案檢查 |
+
+---
+
 ## 本機啟動（需 Node.js 22+，零外部相依）
 
 ```bash
