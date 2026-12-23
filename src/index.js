@@ -13,7 +13,7 @@ import {
 import { handleLineWebhook, handleScheduledReminder, notifyNegativeFeedback } from './line.js';
 import { getAzureStatus, analyzeReceiptWithAzure, analyzeFeedbackSentiment } from './azure.js';
 import { getMlPrepForecast } from './ml.js';
-import { requireSessionSecret, verifyAdminPassword, setAdminPassword } from './config.js';
+import { requireSessionSecret, verifyAdminPassword, setAdminPassword, isDemoMode } from './config.js';
 import {
   LOGIN_MAX_FAILS, GLOBAL_LOGIN_MAX_FAILS, SESSION_ABS_MS,
   getClientIp, verifySameOrigin, extractSessionCookie,
@@ -231,7 +231,19 @@ async function handleAdminApi(req, env, ctx, url, p, isHttps) {
   // 登入狀態檢查
   if (p === '/api/admin/me' && req.method === 'GET') {
     const loggedIn = await verifyAdminSession(db, sessionToken);
-    return json({ logged_in: loggedIn });
+    return json({ logged_in: loggedIn, demo_mode: isDemoMode(env) });
+  }
+
+  // 展示模式一鍵體驗登入（僅在 DEMO_MODE="true" 時開放，正式環境回傳 403）
+  if (p === '/api/admin/demo-login' && req.method === 'POST') {
+    if (!isDemoMode(env)) {
+      return json({ error: '目前為正式營運模式，請使用管理員密碼登入' }, 403);
+    }
+    const sess = await createAdminSession(db, { ip, ua });
+    await writeAuditLog(db, { actor: 'demo_guest', action: 'admin_demo_login', ip });
+    return json({ logged_in: true, demo_mode: true }, 200, {
+      'Set-Cookie': sessionCookieHeader(sess.token, Math.floor(SESSION_ABS_MS / 1000), isHttps)
+    });
   }
 
   // 管理員登入（防單 IP + 全域暴力破解，驗證 PBKDF2 雜湊，發放伺服器端隨機 Session）
@@ -438,12 +450,14 @@ async function handleAdminApi(req, env, ctx, url, p, isHttps) {
     if (!camp) return json({ error: '找不到方案' }, 404);
     const targets = (await db.prepare('SELECT line_id FROM customers WHERE subscribed=1 AND blocked=0 AND line_id IS NOT NULL').all()).results;
     const msg = campaignBroadcastCard(camp, url.origin);
-    await runBg(ctx, multicastLineMessage(db, env, targets.map(c => c.line_id), msg, 'marketing'));
+    const demo = isDemoMode(env);
+    const bcEnv = demo ? { ...env, LINE_CHANNEL_ACCESS_TOKEN: '' } : env;
+    await runBg(ctx, multicastLineMessage(db, bcEnv, targets.map(c => c.line_id), msg, 'marketing'));
     await db.prepare('INSERT INTO broadcasts(campaign_id,segment,recipients,created_by,created_at) VALUES(?,?,?,?,?)')
-      .bind(camp.id, 'subscribed', targets.length, 'admin', nowTW()).run();
-    await writeAuditLog(db, { actor: 'admin', action: 'campaign_broadcast', target: `campaign#${camp.id}`, detail: `sent=${targets.length}`, ip });
+      .bind(camp.id, 'subscribed', targets.length, demo ? 'demo' : 'admin', nowTW()).run();
+    await writeAuditLog(db, { actor: demo ? 'demo' : 'admin', action: 'campaign_broadcast', target: `campaign#${camp.id}`, detail: `sent=${targets.length}${demo ? ' (demo)' : ''}`, ip });
     await bumpVersion(db);
-    return json({ sent: targets.length });
+    return json({ sent: targets.length, demo_simulated: demo });
   }
 
   if (p === '/api/admin/broadcast/custom' && req.method === 'POST') {
@@ -455,12 +469,14 @@ async function handleAdminApi(req, env, ctx, url, p, isHttps) {
     const targets = (await db.prepare('SELECT line_id FROM customers WHERE subscribed=1 AND blocked=0 AND line_id IS NOT NULL').all()).results;
     const shop = await getSetting(db, 'shop_name', env.SHOP_NAME || '台式小吃店');
     const msg = customBroadcastCard({ title, body, shop, includeOrderBtn });
-    await runBg(ctx, multicastLineMessage(db, env, targets.map(c => c.line_id), msg, 'custom_broadcast'));
+    const demo = isDemoMode(env);
+    const bcEnv = demo ? { ...env, LINE_CHANNEL_ACCESS_TOKEN: '' } : env;
+    await runBg(ctx, multicastLineMessage(db, bcEnv, targets.map(c => c.line_id), msg, 'custom_broadcast'));
     await db.prepare('INSERT INTO broadcasts(campaign_id,segment,recipients,created_by,created_at) VALUES(NULL,?,?,?,?)')
-      .bind(`custom:${title}`, targets.length, 'admin', nowTW()).run();
-    await writeAuditLog(db, { actor: 'admin', action: 'custom_broadcast', target: title, detail: `sent=${targets.length}`, ip });
+      .bind(`custom:${title}`, targets.length, demo ? 'demo' : 'admin', nowTW()).run();
+    await writeAuditLog(db, { actor: demo ? 'demo' : 'admin', action: 'custom_broadcast', target: title, detail: `sent=${targets.length}${demo ? ' (demo)' : ''}`, ip });
     await bumpVersion(db);
-    return json({ ok: true, sent: targets.length });
+    return json({ ok: true, sent: targets.length, demo_simulated: demo });
   }
 
   if (p === '/api/admin/azure/status' && req.method === 'GET') {
@@ -483,8 +499,11 @@ async function handleAdminApi(req, env, ctx, url, p, isHttps) {
     return json({ logs: await listAuditLogs(db, 40) });
   }
 
-  // 變更管理員密碼（PBKDF2 雜湊、最低 8 碼、撤銷所有其他裝置的 Session）
+  // 變更管理員密碼（PBKDF2 雜湊、最低 8 碼、撤銷所有其他裝置的 Session；展示模式禁止變更）
   if (p === '/api/admin/password' && req.method === 'POST') {
+    if (isDemoMode(env)) {
+      return json({ error: '展示模式下不可變更管理員密碼，以免影響其他訪客體驗' }, 403);
+    }
     const d = await req.json().catch(() => ({}));
     const v = await verifyAdminPassword(db, env, d.old_password);
     if (!v.ok) return json({ error: '舊密碼錯誤' }, 403);

@@ -18,6 +18,8 @@ crons = ["0 14 * * *"]
 
 [vars]
 SHOP_NAME = "台式小吃店"
+# 展示模式："true" 開放免密碼一鍵體驗後台與 LINE 管理員切換；正式營運請改為 "false"
+DEMO_MODE = "true"
 
 [observability]
 enabled = true

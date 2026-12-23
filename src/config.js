@@ -6,6 +6,8 @@ export const MIN_ADMIN_PW_LEN = 8;
 const PBKDF2_ITERATIONS = 100_000;
 const enc = new TextEncoder();
 
+export const isDemoMode = env => String(env?.DEMO_MODE || '').toLowerCase() === 'true';
+
 const hexToBytes = hex => {
   const out = new Uint8Array(hex.length / 2);
   for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);

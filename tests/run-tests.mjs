@@ -400,6 +400,38 @@ try {
   assert.ok(audits.some(a => a.action === 'change_password'));
   assert.ok(audits.some(a => a.action === 'create_line_invite'));
 
+  // Sec 13. DEMO_MODE 雙模式切換驗證：
+  // (a) 正式模式（DEMO_MODE 未開）必須拒絕 demo-login 且 LINE 不可無碼切換管理員
+  const rDemoDenied = await worker.fetch(new Request(`${origin}/api/admin/demo-login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }
+  }), env);
+  assert.equal(rDemoDenied.status, 403, '正式模式不可開放免密碼 demo-login');
+  const rLineNoCodeStrict = await processLineEvent(
+    { type: 'message', source: { userId: 'U_STRICT_TEST' }, message: { type: 'text', text: '切換管理員' } },
+    db, env, origin, now
+  );
+  assert.equal(rLineNoCodeStrict.role, 'customer', '正式模式 LINE 不可無碼直接切換管理員');
+
+  // (b) 展示模式（DEMO_MODE="true"）允許一鍵體驗，但禁止變更管理員密碼
+  const demoEnv = { ...env, DEMO_MODE: 'true' };
+  const rDemoOk = await worker.fetch(new Request(`${origin}/api/admin/demo-login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }
+  }), demoEnv);
+  assert.equal(rDemoOk.status, 200);
+  const demoTok = extractCookieValue(rDemoOk);
+  assert.equal(demoTok.length, 64);
+  const rDemoNoPwChange = await worker.fetch(new Request(`${origin}/api/admin/password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: `admin_session=${demoTok}` },
+    body: JSON.stringify({ old_password: 'any', new_password: 'AnotherPass#2026' })
+  }), demoEnv);
+  assert.equal(rDemoNoPwChange.status, 403, '展示模式不可讓訪客更改管理員密碼');
+  const rLineDemoSwitch = await processLineEvent(
+    { type: 'message', source: { userId: 'U_DEMO_LINE_GUEST' }, message: { type: 'text', text: '切換管理員' } },
+    db, demoEnv, origin, now
+  );
+  assert.equal(rLineDemoSwitch.role, 'staff', '展示模式 LINE 應可一鍵切換體驗管理員');
+
   await handleScheduledReminder(env, now);
 
   console.log('ALL_FINAL_QA_AND_SECURITY_TESTS_PASSED', {

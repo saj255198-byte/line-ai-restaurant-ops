@@ -1,6 +1,7 @@
 // LINE Webhook 入口、一次性邀請碼綁定管理員、圖片/語音權限隔離、排程提醒與過期資料清理
 import { N, todayTW, nowTW, wdOf, normalizeText, hmacB64, safeEq } from './util.js';
 import { addExpense, getLedgerByDate, multicastLineMessage, getSetting, bumpVersion } from './db.js';
+import { isDemoMode } from './config.js';
 import { analyzeReceiptWithAzure, transcribeAudioWithAzure } from './azure.js';
 import {
   LOGIN_MAX_FAILS, GLOBAL_LOGIN_MAX_FAILS,
@@ -125,17 +126,36 @@ export async function processLineEvent(ev, db, env, origin, now = Date.now()) {
     await bumpVersion(db);
     const msg = await handleCustomer('選單', uid, db, env, origin, now);
     if (msg) msg.quickReply = custQuick();
+    const backHint = isDemoMode(env)
+      ? '🙋 已切換回「客人外帶點餐模式」！若想再次體驗店家後台，點下方「🔐 開通管理員」或輸入「切換管理員」即可。'
+      : '🙋 已切換回「客人外帶點餐模式」！若需再次進入管理員模式，請於網頁後台產生一次性邀請碼後傳送「開通 邀請碼」。';
     return {
       role: 'customer',
       message: [
-        { type: 'text', text: '🙋 已切換回「客人外帶點餐模式」！若需再次進入管理員模式，請於網頁後台產生一次性邀請碼後傳送「開通 邀請碼」。' },
+        { type: 'text', text: backHint },
         ...(msg ? [msg] : [])
       ]
     };
   }
 
-  // 導引使用一次性邀請碼開通管理員（不在聊天室暴露或示範密碼）
+  // 導引切換管理員（展示模式直接一鍵開通；正式模式須於後台產生 10 分鐘一次性邀請碼）
   if (/^(?:切換管理員|管理員模式|體驗管理員|進入後台|管理員|開通)$/.test(t)) {
+    if (isDemoMode(env)) {
+      await db.prepare(`INSERT INTO staff(line_id,name,role,status,notify,created_at) VALUES(?,?,'owner','active',1,?)
+        ON CONFLICT(line_id) DO UPDATE SET status='active',role='owner'`).bind(uid, '展示體驗管理員', nowTW(now)).run();
+      await writeAuditLog(db, { actor: `line:${uid}`, action: 'line_demo_staff_bind', target: uid }, now);
+      await bumpVersion(db);
+      const demoStaff = { line_id: uid, name: '展示體驗管理員', role: 'owner', status: 'active' };
+      const msg = await handleStaff('選單', demoStaff, db, env, origin, now);
+      msg.quickReply = staffQuick();
+      return {
+        role: 'staff',
+        message: [
+          { type: 'text', text: '🎭 【展示版一鍵體驗】已為您切換為「店家管理員模式」！\n（正式營運版將改為須於網頁後台取得 10 分鐘一次性邀請碼才可開通；體驗完傳「切換客人」即可切回顧客模式）' },
+          msg
+        ]
+      };
+    }
     const msg = card('🔐 開通店家管理員模式', '🔐 開通店家管理員模式', '採一次性邀請碼驗證（10 分鐘有效、單次使用）', [
       { type: 'text', text: '為保護帳務安全，LINE 管理員改用「一次性邀請碼」開通（不在聊天紀錄留下密碼）：', size: 'sm', color: '#1f2937', wrap: true },
       { type: 'text', text: '1. 登入網頁管理後台 → 點「📖 操作說明」\n2. 點擊「🔑 產生 LINE 一次性邀請碼」\n3. 回到這裡輸入「開通 <邀請碼>」即可啟用！', size: 'xs', color: '#4b5563', wrap: true, margin: 'sm' },

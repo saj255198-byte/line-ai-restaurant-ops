@@ -6,7 +6,7 @@ const WD = ['一', '二', '三', '四', '五', '六', '日'];
 const COL = ['#8B1E24', '#B08A48', '#166534', '#2563eb', '#7c3aed', '#0891b2', '#d97706', '#db2777', '#57534e', '#65a30d', '#0d9488', '#6366f1'];
 const todayS = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 
-let META = {}, MENU = { categories: [], items: [] }, CAMPS = [], SUB_COUNT = 0;
+let META = {}, MENU = { categories: [], items: [] }, CAMPS = [], SUB_COUNT = 0, IS_DEMO = false;
 let curOrderStatus = '', curMenuCat = '', charts = [];
 let pollTimer = null, lastDataVersion = '', lastPendingConfirm = 0, lockCountdownTimer = null;
 
@@ -108,6 +108,7 @@ async function enterAdmin() {
   $('#loginGate').hidden = true;
   $('#adminApp').hidden = false;
   $('#btnLogout').hidden = false;
+  $('#demoBanner').hidden = !IS_DEMO;
   META = await api('/api/admin/meta');
   $('#shopTitle').textContent = META.shop_name || '台式小吃店';
   $('#incChan').innerHTML = META.income_channels.map(c => `<option>${esc(c)}</option>`).join('');
@@ -149,6 +150,13 @@ async function doLogin() {
   }
 }
 $('#btnLogin').onclick = doLogin;
+$('#btnDemoLogin').onclick = async () => {
+  try {
+    await api('/api/admin/demo-login', {});
+    toast('已進入展示版管理員後台 ✓');
+    await enterAdmin();
+  } catch { /* toast already shown */ }
+};
 $('#loginPw').onkeydown = e => { if (e.key === 'Enter') doLogin(); };
 $('#btnTogglePw').onclick = () => {
   const inp = $('#loginPw');
@@ -665,7 +673,9 @@ async function loadAzureStatus() {
 
 // ---------- 初始化 ----------
 (async () => {
-  const me = await fetch('/api/admin/me').then(r => r.json()).catch(() => ({ logged_in: false }));
+  const me = await fetch('/api/admin/me').then(r => r.json()).catch(() => ({ logged_in: false, demo_mode: false }));
+  IS_DEMO = !!me.demo_mode;
+  $('#demoLoginBox').hidden = !IS_DEMO;
   if (me.logged_in) await enterAdmin();
   else showLogin();
 })();

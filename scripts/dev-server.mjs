@@ -66,6 +66,7 @@ const devSessionSecret = cfg('SESSION_SECRET') || crypto.randomBytes(24).toStrin
 const env = {
   DB: createD1Adapter(sqlite),
   SHOP_NAME: cfg('SHOP_NAME', '台式小吃店'),
+  DEMO_MODE: cfg('DEMO_MODE', 'true'),
   ADMIN_PASSWORD: cfg('ADMIN_PASSWORD'),
   SESSION_SECRET: devSessionSecret,
   GEMINI_API_KEY: cfg('GEMINI_API_KEY'),

@@ -40,12 +40,22 @@
     </label>
     <p class="hint" id="loginLockHint" hidden style="color:var(--err);margin-bottom:10px"></p>
     <button class="p" style="width:100%" id="btnLogin" type="button">登入管理員後台</button>
+    <p class="hint" id="loginLockHint" hidden style="color:var(--err);margin-bottom:10px"></p>
+    <button class="p" style="width:100%" id="btnLogin" type="button">登入管理員後台</button>
+    <div id="demoLoginBox" hidden style="margin-top:14px;padding:12px;border-radius:12px;background:var(--gold-l);border:1px solid #EADBC0;text-align:left">
+      <div style="font-size:12px;font-weight:700;color:#8C6B2D;margin-bottom:4px">🎭 公開展示沙盒模式</div>
+      <p class="hint" style="margin:0 0 10px;font-size:12px;color:#6E4F1D">本環境為展示用模擬資料，可免密碼一鍵體驗完整後台（正式營運版將關閉此入口，並強制 PBKDF2 強密碼＋隨機 Session 驗證）。</p>
+      <button class="g" style="width:100%" id="btnDemoLogin" type="button">🎭 一鍵體驗管理員後台</button>
+    </div>
     <p class="hint" style="margin-top:12px">一般顧客請前往 <a href="/" style="color:var(--brand)">台式小吃店外帶點餐頁</a></p>
   </div>
 </div>
 
 <!-- 已認證管理員主介面 -->
 <div id="adminApp" hidden>
+<div id="demoBanner" hidden style="background:#FEF3C7;color:#92400E;padding:8px 14px;font-size:13px;text-align:center;border-bottom:1px solid #FDE68A">
+  🎭 <b>公開展示模式（模擬資料）</b>：可自由測試記帳、接單、改菜單與備料預測；正式營運版將鎖定強密碼、一次性邀請碼與真實推播權限。
+</div>
 <nav class="tabs" id="navTabs">
   <button data-t="ledger" class="on">📝 細項記帳</button>
   <button data-t="orders">📦 外帶訂單 <span id="orderBadge" class="badge b-new" hidden>0</span></button>
